@@ -25,7 +25,7 @@ struct AbacusApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AbacusBoardView()
         }
         .modelContainer(sharedModelContainer)
     }

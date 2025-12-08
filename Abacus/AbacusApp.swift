@@ -10,6 +10,8 @@ import SwiftData
 
 @main
 struct AbacusApp: App {
+    @State private var viewModel = AbacusViewModel()
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -26,6 +28,8 @@ struct AbacusApp: App {
     var body: some Scene {
         WindowGroup {
             AbacusBoardView()
+                .environment(viewModel)
+                
         }
         .modelContainer(sharedModelContainer)
     }

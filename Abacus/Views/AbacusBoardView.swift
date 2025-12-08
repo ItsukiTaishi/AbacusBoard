@@ -1,5 +1,4 @@
 import SwiftUI
-import Combine
 
 // MARK: - 定数定義
 struct AbacusConstants {
@@ -95,9 +94,9 @@ struct AbacusBoardView: View {
                     HStack(spacing: AbacusConstants.columnSpacing) {
                         ForEach(0..<AbacusConstants.columnCount, id: \.self) { index in
                             
-                            BeadsLineView(
-                                isTopBeadDown: $viewModel.topBeadStates[index],
-                                bottomBeadCount: $viewModel.bottomBeadCounts[index]
+                            BeadsLineView(columnIndex:index
+//                                $viewModel.topBeadStates[columnIndex]: $viewModel.topBeadStates[index],
+//                                bottomBeadCount: $viewModel.bottomBeadCounts[index]
                             )
                         }
                     }
@@ -109,18 +108,28 @@ struct AbacusBoardView: View {
 }
 
 struct BeadsLineView: View {
-    @Binding var isTopBeadDown: Bool
-    @Binding var bottomBeadCount: Int
+    @Environment(AbacusViewModel.self) var viewModel
     
-    @State private var topBeadOffsetY: CGFloat = AbacusConstants.topBeadUpPosition
-    @State private var lastOffsetY: CGFloat = AbacusConstants.topBeadUpPosition
+    let columnIndex: Int
+    
+    
+    
+    private var topBeadOffsetY: CGFloat {
+        viewModel.topBeadStates[columnIndex]
+            ? AbacusConstants.topBeadDownPosition
+            : AbacusConstants.topBeadUpPosition
+    }
+    
+    
     
     private func bottomBeadOffset(index: Int) -> CGFloat {
-        let isUp = index < bottomBeadCount
+        let isUp = index < viewModel.bottomBeadCounts[columnIndex]
         return isUp ? AbacusConstants.bottomBeadUpPosition : AbacusConstants.bottomBeadDownPosition
     }
     
     var body: some View {
+        @Bindable var viewModel = viewModel
+        
         ZStack {
             // 軸（棒）
             Rectangle()
@@ -131,21 +140,15 @@ struct BeadsLineView: View {
                 BeadView()
                     .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                     .offset(y: topBeadOffsetY)
-                    .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: isTopBeadDown)
+                    .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: viewModel.topBeadStates[columnIndex])
                     .gesture(
                         DragGesture()
                             .onEnded { value in
                                 if value.translation.height > AbacusConstants.dragThreshold {
-                                    isTopBeadDown = true
-                                    topBeadOffsetY = AbacusConstants.topBeadDownPosition
-                                    lastOffsetY = AbacusConstants.topBeadDownPosition
+                                    viewModel.topBeadStates[columnIndex] = true
+                                    
                                 } else if value.translation.height < -AbacusConstants.dragThreshold {
-                                    isTopBeadDown = false
-                                    topBeadOffsetY = AbacusConstants.topBeadUpPosition
-                                    lastOffsetY = AbacusConstants.topBeadUpPosition
-                                } else {
-                                    topBeadOffsetY = isTopBeadDown ? AbacusConstants.topBeadDownPosition : AbacusConstants.topBeadUpPosition
-                                    lastOffsetY = topBeadOffsetY
+                                    viewModel.topBeadStates[columnIndex] = false
                                 }
                             }
                     )
@@ -164,14 +167,14 @@ struct BeadsLineView: View {
                     BeadView()
                         .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                         .offset(y: bottomBeadOffset(index: index))
-                        .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: bottomBeadCount)
+                        .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: viewModel.bottomBeadCounts[columnIndex])
                         .gesture(
                             DragGesture()
                                 .onEnded { value in
                                     if value.translation.height < -AbacusConstants.dragThreshold {
-                                        bottomBeadCount = max(bottomBeadCount, index + 1)
+                                        viewModel.bottomBeadCounts[columnIndex] = max(viewModel.bottomBeadCounts[columnIndex], index + 1)
                                     } else if value.translation.height > AbacusConstants.dragThreshold {
-                                        bottomBeadCount = min(bottomBeadCount, index)
+                                        viewModel.bottomBeadCounts[columnIndex] = min(viewModel.bottomBeadCounts[columnIndex], index)
                                     }
                                 }
                         )

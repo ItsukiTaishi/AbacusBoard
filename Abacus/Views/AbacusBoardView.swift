@@ -68,9 +68,12 @@ struct AbacusColumn: Identifiable{
 }
 
 struct AbacusBoardView: View {
-    @State private var viewModel = AbacusViewModel()
+    @Environment(AbacusViewModel.self) var viewModel
     
     var body: some View {
+        
+        @Bindable var viewModel = viewModel
+        
         ScrollView(.horizontal) {
             VStack {
                 Text("値: \(viewModel.currentValue)")
@@ -183,4 +186,5 @@ struct BeadsLineView: View {
 
 #Preview {
    AbacusBoardView()
+        .environment(AbacusViewModel())
 }

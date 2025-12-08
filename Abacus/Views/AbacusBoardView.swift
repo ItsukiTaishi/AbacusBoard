@@ -37,7 +37,7 @@ struct AbacusConstants {
     static let dragThreshold: CGFloat = 10
     
     // アニメーション
-    static let beadAnimationDuration: Double = 0.15
+    static let beadAnimationDuration: Double = 0.10
 }
 
 struct AbacusBoardView: View {
@@ -55,12 +55,12 @@ struct AbacusBoardView: View {
     }
     
     var body: some View {
-        VStack {
-            Text("値: \(currentValue)")
-                .font(.title)
-                .padding()
-            
-            ScrollView(.horizontal) {
+        ScrollView(.horizontal) {
+            VStack {
+                Text("値: \(currentValue)")
+                    .font(.title)
+                    .padding()
+                
                 ZStack {
                     // 外枠
                     Rectangle()
@@ -82,6 +82,7 @@ struct AbacusBoardView: View {
                         }
                     }
                 }
+                
             }
         }
     }
@@ -107,17 +108,21 @@ struct BeadsLineView: View {
             
             VStack {
                 // 上の珠（5珠）
-                BeadShape()
-                    .foregroundStyle(Color.brown)
+                VStack(spacing:0){
+                    BeadHalfShape()
+                        .foregroundColor(Color(red: 0.75, green: 0.45, blue: 0.15, opacity: 1.000))
+                    BeadBottomHalfShape()
+                        .foregroundColor(Color(red: 0.65, green: 0.35, blue: 0.10, opacity: 1.000))
+                }
                     .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                     .offset(y: topBeadOffsetY)
                     .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: isTopBeadDown)
                     .gesture(
                         DragGesture()
-                            .onChanged { value in
-                                let newOffset = lastOffsetY + value.translation.height
-                                self.topBeadOffsetY = min(max(newOffset, AbacusConstants.topBeadUpPosition), AbacusConstants.topBeadDragMax)
-                            }
+//                            .onChanged { value in
+//                                let newOffset = lastOffsetY + value.translation.height
+//                                self.topBeadOffsetY = min(max(newOffset, AbacusConstants.topBeadUpPosition), AbacusConstants.topBeadDragMax)
+//                            }
                             .onEnded { value in
                                 if value.translation.height > AbacusConstants.dragThreshold {
                                     isTopBeadDown = true
@@ -145,8 +150,12 @@ struct BeadsLineView: View {
                 
                 // 下の珠（1珠 x 4）
                 ForEach(0..<4, id: \.self) { index in
-                    BeadShape()
-                        .foregroundStyle(Color.brown)
+                    VStack(spacing:0){
+                        BeadHalfShape()
+                            .foregroundColor(Color(red: 0.75, green: 0.45, blue: 0.15, opacity: 1.000))
+                        BeadBottomHalfShape()
+                            .foregroundColor(Color(red: 0.65, green: 0.35, blue: 0.10, opacity: 1.000))
+                    }
                         .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                         .offset(y: bottomBeadOffset(index: index))
                         .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: bottomBeadCount)
@@ -184,6 +193,38 @@ struct BeadShape: Shape {
     }
 }
 
+struct BeadHalfShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+        
+        path.move(to: CGPoint(x: w * 0.375, y: 0))
+        path.addLine(to: CGPoint(x: w * 0.625, y: 0))
+        path.addLine(to: CGPoint(x: w, y: h))
+        path.addLine(to: CGPoint(x: 0, y: h))
+        path.closeSubpath()
+        
+        return path
+    }
+}
+
+struct BeadBottomHalfShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+
+        path.move(to: CGPoint(x: w, y: 0))
+        path.addLine(to: CGPoint(x: w * 0.625, y: h))
+        path.addLine(to: CGPoint(x: w * 0.375, y: h))
+        path.addLine(to: CGPoint(x: 0, y: 0))
+        path.closeSubpath()
+        
+        return path
+    }
+}
+
 #Preview {
-    AbacusBoardView()
+   AbacusBoardView()
 }

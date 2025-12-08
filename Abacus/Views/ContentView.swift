@@ -13,11 +13,7 @@ struct ContentView: View {
     @Query private var items: [Item]
 
     var body: some View {
-        ZStack {
-            Rectangle()
-                .strokeBorder(Color.black, lineWidth: 20)
-                .frame(width: 1300, height: 500)
-        }
+        AbacusBoardView()
         
     }
 }

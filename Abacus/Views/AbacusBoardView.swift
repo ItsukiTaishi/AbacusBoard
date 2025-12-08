@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // MARK: - 定数定義
 struct AbacusConstants {
@@ -6,8 +7,8 @@ struct AbacusConstants {
     static let boardWidth: CGFloat = 1300
     static let boardHeight: CGFloat = 350
     static let boardBorderWidth: CGFloat = 20
-    static let columnCount: Int = 8
-    static let columnSpacing: CGFloat = 50
+    static let columnCount: Int = 12
+    static let columnSpacing: CGFloat = 0
     
     // 仕切り（梁）
     static let beamWidth: CGFloat = 100
@@ -40,9 +41,20 @@ struct AbacusConstants {
     static let beadAnimationDuration: Double = 0.10
 }
 
-struct AbacusBoardView: View {
-    @State private var topBeadStates: [Bool] = Array(repeating: false, count: AbacusConstants.columnCount)
-    @State private var bottomBeadCounts: [Int] = Array(repeating: 0, count: AbacusConstants.columnCount)
+struct AbacusColumn: Identifiable{
+    let id: Int
+    var topBeadState: Bool = false
+    var bottomBeadCount: Int = 0
+    
+    var digitValue: Int{
+        (topBeadState ? 5 : 0) + bottomBeadCount
+    }
+    
+}
+
+@Observable class AbacusViewModel{
+    var topBeadStates: [Bool] = Array(repeating: false, count: AbacusConstants.columnCount)
+    var bottomBeadCounts: [Int] = Array(repeating: 0, count: AbacusConstants.columnCount)
     
     var currentValue: Int {
         var total = 0
@@ -53,11 +65,15 @@ struct AbacusBoardView: View {
         }
         return total
     }
+}
+
+struct AbacusBoardView: View {
+    @State private var viewModel = AbacusViewModel()
     
     var body: some View {
         ScrollView(.horizontal) {
             VStack {
-                Text("値: \(currentValue)")
+                Text("値: \(viewModel.currentValue)")
                     .font(.title)
                     .padding()
                 
@@ -75,9 +91,10 @@ struct AbacusBoardView: View {
                     // 珠の列
                     HStack(spacing: AbacusConstants.columnSpacing) {
                         ForEach(0..<AbacusConstants.columnCount, id: \.self) { index in
+                            
                             BeadsLineView(
-                                isTopBeadDown: $topBeadStates[index],
-                                bottomBeadCount: $bottomBeadCounts[index]
+                                isTopBeadDown: $viewModel.topBeadStates[index],
+                                bottomBeadCount: $viewModel.bottomBeadCounts[index]
                             )
                         }
                     }
@@ -108,21 +125,12 @@ struct BeadsLineView: View {
             
             VStack {
                 // 上の珠（5珠）
-                VStack(spacing:0){
-                    BeadHalfShape()
-                        .foregroundColor(Color(red: 0.75, green: 0.45, blue: 0.15, opacity: 1.000))
-                    BeadBottomHalfShape()
-                        .foregroundColor(Color(red: 0.65, green: 0.35, blue: 0.10, opacity: 1.000))
-                }
+                BeadView()
                     .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                     .offset(y: topBeadOffsetY)
                     .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: isTopBeadDown)
                     .gesture(
                         DragGesture()
-//                            .onChanged { value in
-//                                let newOffset = lastOffsetY + value.translation.height
-//                                self.topBeadOffsetY = min(max(newOffset, AbacusConstants.topBeadUpPosition), AbacusConstants.topBeadDragMax)
-//                            }
                             .onEnded { value in
                                 if value.translation.height > AbacusConstants.dragThreshold {
                                     isTopBeadDown = true
@@ -150,12 +158,7 @@ struct BeadsLineView: View {
                 
                 // 下の珠（1珠 x 4）
                 ForEach(0..<4, id: \.self) { index in
-                    VStack(spacing:0){
-                        BeadHalfShape()
-                            .foregroundColor(Color(red: 0.75, green: 0.45, blue: 0.15, opacity: 1.000))
-                        BeadBottomHalfShape()
-                            .foregroundColor(Color(red: 0.65, green: 0.35, blue: 0.10, opacity: 1.000))
-                    }
+                    BeadView()
                         .frame(width: AbacusConstants.beadWidth, height: AbacusConstants.beadHeight)
                         .offset(y: bottomBeadOffset(index: index))
                         .animation(.easeOut(duration: AbacusConstants.beadAnimationDuration), value: bottomBeadCount)
@@ -175,55 +178,8 @@ struct BeadsLineView: View {
     }
 }
 
-struct BeadShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let w = rect.width
-        let h = rect.height
-        
-        path.move(to: CGPoint(x: w * 0.375, y: 0))
-        path.addLine(to: CGPoint(x: w * 0.625, y: 0))
-        path.addLine(to: CGPoint(x: w, y: h * 0.5))
-        path.addLine(to: CGPoint(x: w * 0.625, y: h))
-        path.addLine(to: CGPoint(x: w * 0.375, y: h))
-        path.addLine(to: CGPoint(x: 0, y: h * 0.5))
-        path.closeSubpath()
-        
-        return path
-    }
-}
 
-struct BeadHalfShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let w = rect.width
-        let h = rect.height
-        
-        path.move(to: CGPoint(x: w * 0.375, y: 0))
-        path.addLine(to: CGPoint(x: w * 0.625, y: 0))
-        path.addLine(to: CGPoint(x: w, y: h))
-        path.addLine(to: CGPoint(x: 0, y: h))
-        path.closeSubpath()
-        
-        return path
-    }
-}
 
-struct BeadBottomHalfShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let w = rect.width
-        let h = rect.height
-
-        path.move(to: CGPoint(x: w, y: 0))
-        path.addLine(to: CGPoint(x: w * 0.625, y: h))
-        path.addLine(to: CGPoint(x: w * 0.375, y: h))
-        path.addLine(to: CGPoint(x: 0, y: 0))
-        path.closeSubpath()
-        
-        return path
-    }
-}
 
 #Preview {
    AbacusBoardView()

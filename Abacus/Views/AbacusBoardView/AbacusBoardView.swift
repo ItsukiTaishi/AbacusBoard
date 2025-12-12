@@ -50,13 +50,37 @@ struct AbacusBoardView: View {
                     Text("値: \(String(format: "%.1f", viewModel.currentValue))")
                         .font(.title)
                         .padding()
-                Button{
-                    viewModel.reset()
-                }label: {
-                    Text("願いましては")
-                        .font(Font.largeTitle.bold())
-                }
+                
                 ZStack {
+                    
+                    Button {
+                        viewModel.reset()
+                    } label: {
+                        Rectangle()
+                            .frame(width: 70
+                                   , height: 50)
+                            .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                // ハイライト：鈍い光沢（暗めのグレー）
+                                                Color(red: 0.45, green: 0.45, blue: 0.50),
+                                                // シャドウ：限りなく黒に近い銀（ガンメタル）
+                                                Color(red: 0.15, green: 0.15, blue: 0.20),
+                                                // 反射光：少しだけ明るさを戻す
+                                                Color(red: 0.30, green: 0.30, blue: 0.35)
+                                            ],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                            .clipShape(.rect( topLeadingRadius: 20,
+                                              topTrailingRadius: 20
+
+                            ))
+                    }
+                    .buttonStyle(DentingButtonStyle())
+                    .offset(x: -450, y: -200)
+
                     // 外枠
                     Rectangle()
                         .strokeBorder(Color.black, lineWidth: AbacusConstants.boardBorderWidth)
@@ -81,7 +105,15 @@ struct AbacusBoardView: View {
 }
 
 
-
+// 押すと沈み込む（凹む）動きを定義するボタンスタイル
+struct DentingButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            // 押された時はY方向に+15ずらす
+            .offset(y: configuration.isPressed ? 15 : 0)
+            .animation(.linear(duration: 0.05), value: configuration.isPressed)
+    }
+}
 
 
 

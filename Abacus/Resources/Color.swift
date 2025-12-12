@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+// INFO: 例：Color(hex: "#000000")
 extension Color {
     init(hex: String, opacity: Double = 1.0) {
         var hex = hex.trimmingCharacters(in: .whitespacesAndNewlines)

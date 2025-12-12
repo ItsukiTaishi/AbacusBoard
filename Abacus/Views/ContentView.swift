@@ -13,17 +13,14 @@ struct ContentView: View {
     @Query private var items: [Item]
 
     var body: some View {
-        VStack{
-            Spacer()
-            AbacusBoardView()
-        }
-        
-        
+        AbacusBoardView()
     }
 }
 
 
 
 #Preview {
-    ContentView()
+   ContentView()
+        .environment(AbacusViewModel())
+        
 }

@@ -54,7 +54,7 @@ struct AbacusBoardView: View {
                 ZStack {
                     
                     Button {
-                        
+                        viewModel.reset()
                     } label: {
                         Rectangle()
                             .frame(width: 70

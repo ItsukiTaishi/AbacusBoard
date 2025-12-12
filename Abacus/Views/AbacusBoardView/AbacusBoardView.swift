@@ -9,6 +9,9 @@ struct AbacusConstants {
     static let columnCount: Int = 12
     static let columnSpacing: CGFloat = 0
     
+    //一の位を右から何列目にするか指定
+    static let onePlace: Int = 3
+    
     // 仕切り（梁）
     static let beamWidth: CGFloat = 100
     static let beamHeight: CGFloat = 20
@@ -38,6 +41,13 @@ struct AbacusConstants {
     
     // アニメーション
     static let beadAnimationDuration: Double = 0.10
+    
+    //ボタンカラー
+    static let buttonColor: [Color] = [
+        Color(red: 0.45, green: 0.45, blue: 0.50),
+        Color(red: 0.15, green: 0.15, blue: 0.20),
+        Color(red: 0.30, green: 0.30, blue: 0.35)
+    ]
 }
 
 
@@ -47,7 +57,7 @@ struct AbacusBoardView: View {
     var body: some View {
         
             VStack {
-                    Text("値: \(String(format: "%.1f", viewModel.currentValue))")
+                Text("値: \(String(format: "%.\(AbacusConstants.onePlace)f", viewModel.currentValue))")
                         .font(.title)
                         .padding()
                 
@@ -61,14 +71,7 @@ struct AbacusBoardView: View {
                                    , height: 50)
                             .foregroundStyle(
                                         LinearGradient(
-                                            colors: [
-                                                // ハイライト：鈍い光沢（暗めのグレー）
-                                                Color(red: 0.45, green: 0.45, blue: 0.50),
-                                                // シャドウ：限りなく黒に近い銀（ガンメタル）
-                                                Color(red: 0.15, green: 0.15, blue: 0.20),
-                                                // 反射光：少しだけ明るさを戻す
-                                                Color(red: 0.30, green: 0.30, blue: 0.35)
-                                            ],
+                                            colors: AbacusConstants.buttonColor,
                                             startPoint: .topLeading,
                                             endPoint: .bottomTrailing
                                         )
@@ -105,7 +108,8 @@ struct AbacusBoardView: View {
 }
 
 
-// 押すと沈み込む（凹む）動きを定義するボタンスタイル
+
+
 struct DentingButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

@@ -11,9 +11,9 @@ struct BeadView: View {
     var body: some View {
         VStack(spacing:0){
             BeadHalfShape()
-                .foregroundColor(Color(red: 0.75, green: 0.45, blue: 0.15, opacity: 1.000))
+                .foregroundColor(Color(hex: "#BF7326"))
             BeadBottomHalfShape()
-                .foregroundColor(Color(red: 0.65, green: 0.35, blue: 0.10, opacity: 1.000))
+                .foregroundColor(Color(hex: "#A6591A"))
         }
     }
  

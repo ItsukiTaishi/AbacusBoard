@@ -17,7 +17,7 @@ import Foundation
         print()
         var total = 0.0
         for i in 0..<columns.count{
-            let place = pow(10.0, Double(columns.count - 1 - i))
+            let place = pow(10.0, Double(columns.count - (AbacusConstants.onePlace + 1) - i))
 //            print(place)
             let digit = (columns[i].topBeadState ? 5 : 0) + columns[i].bottomBeadCount
             print(digit)

@@ -25,6 +25,10 @@ struct StageSelectView: View {
                                 .foregroundStyle(Color(.systemBlue))
                         }
                     }
+                    
+                    StageCircleView(CircleActive: true)
+                    StageCircleView(CircleActive: false)
+                    
                 }
             }
         }
